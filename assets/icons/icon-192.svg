@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F5F0"/>
+      <stop offset="100%" style="stop-color:#E3F2FD"/>
+    </linearGradient>
+    <linearGradient id="circle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#64B5F6"/>
+      <stop offset="100%" style="stop-color:#90CAF9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+
+  <!-- 中心圆圈 -->
+  <circle cx="96" cy="96" r="60" fill="url(#circle)" opacity="0.9"/>
+
+  <!-- 人物图标（简化） -->
+  <circle cx="96" cy="60" r="20" fill="#4A5568"/>
+  <ellipse cx="96" cy="110" rx="25" ry="35" fill="#4A5568"/>
+
+  <!-- 光晕效果 -->
+  <circle cx="96" cy="96" r="70" fill="none" stroke="#64B5F6" stroke-width="4" opacity="0.3"/>
+</svg>
