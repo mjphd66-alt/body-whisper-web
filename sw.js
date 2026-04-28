@@ -3,22 +3,14 @@
  * 提供离线支持和资源缓存
  */
 
-const CACHE_NAME = 'bodywhisper-v1';
+const CACHE_NAME = 'bodywhisper-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/css/main.css',
-  '/css/animations.css',
-  '/css/pages.css',
-  '/js/store.js',
-  '/js/router.js',
   '/js/app.js',
-  '/js/modules/scan.js',
-  '/js/modules/breathe.js',
-  '/js/modules/stretch.js',
-  '/js/modules/music.js',
-  '/js/modules/diary.js'
+  '/assets/icons/icon-192.svg'
 ];
 
 // 安装事件 - 缓存静态资源
