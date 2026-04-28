@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#64B5F6">
+  <meta name="theme-color" content="#6366f1">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="身体轻语">
   <meta name="description" content="给身体一点温柔 - 治愈系身体觉察应用">
 
@@ -13,376 +13,443 @@
 
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
   <!-- 样式 -->
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/animations.css">
-  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
   <div class="app-container">
-    <div class="page-container">
+    <div class="page-container has-nav">
 
       <!-- ===== 首页 ===== -->
       <div class="page active" id="page-home">
-        <div class="settings-btn" data-page="settings">⚙️</div>
-
-        <div class="home-header">
-          <div class="text-title">身体轻语</div>
-          <div class="text-slogan">给身体一点温柔</div>
-        </div>
-
-        <div class="main-btn-wrapper">
-          <div class="main-btn touchable" data-page="scan">
-            <div class="main-btn-icon">🧘</div>
-            <div class="main-btn-text">
-              <div class="main-btn-title">开始身体觉察</div>
-              <div class="main-btn-desc">3分钟，从头到脚感受身体</div>
+        <!-- 顶部Logo -->
+        <div class="home-top">
+          <div class="app-logo">
+            <div class="logo-icon">🧘</div>
+            <div>
+              <div class="logo-text">身体轻语</div>
+              <div class="logo-sub">给身体一点温柔</div>
             </div>
           </div>
+          <div class="settings-btn" data-page="stats">📊</div>
         </div>
 
-        <div class="mode-grid">
-          <div class="mode-item touchable" data-page="relax" data-mode="breathe">
-            <div class="mode-icon">🌬️</div>
-            <div class="mode-name">深呼吸</div>
+        <!-- 统计卡片 -->
+        <div class="glass-card stats-card">
+          <div class="stat-item">
+            <div class="stat-value" id="stat-days">0</div>
+            <div class="stat-label">连续天数</div>
           </div>
-          <div class="mode-item touchable" data-page="relax" data-mode="stretch">
-            <div class="mode-icon">🤸</div>
-            <div class="mode-name">拉伸放松</div>
+          <div class="stat-item">
+            <div class="stat-value accent" id="stat-minutes">0</div>
+            <div class="stat-label">累计分钟</div>
           </div>
-          <div class="mode-item touchable" data-page="relax" data-mode="music">
-            <div class="mode-icon">🎵</div>
-            <div class="mode-name">舒缓音乐</div>
+          <div class="stat-item">
+            <div class="stat-value success" id="stat-sessions">0</div>
+            <div class="stat-label">觉察次数</div>
           </div>
         </div>
 
-        <div class="diary-entry touchable" data-page="diary">
-          <span class="diary-icon">📖</span>
-          <span class="diary-text">我的记录</span>
-          <span class="diary-count" id="record-count"></span>
+        <!-- 今日打卡 -->
+        <div class="glass-card today-card" id="today-card">
+          <div class="today-icon">✨</div>
+          <div class="today-content">
+            <div class="today-title">今日觉察</div>
+            <div class="today-desc" id="today-desc">还没开始今天的觉察哦</div>
+          </div>
+          <div class="today-check pending" id="today-check">○</div>
         </div>
 
-        <div class="footer-text">数据仅存于本地，安心使用</div>
+        <!-- 主功能入口 -->
+        <div class="glass-card main-feature-card" data-page="scan">
+          <div class="feature-icon">🧘</div>
+          <div class="feature-content">
+            <div class="feature-title">开始身体觉察</div>
+            <div class="feature-desc">3分钟，从头到脚感受身体</div>
+          </div>
+          <div class="feature-arrow">→</div>
+        </div>
+
+        <!-- 快捷功能 -->
+        <div class="quick-grid">
+          <div class="glass-card quick-item" data-page="breathe">
+            <div class="quick-icon">🌬️</div>
+            <div class="quick-name">深呼吸</div>
+          </div>
+          <div class="glass-card quick-item" data-page="stretch">
+            <div class="quick-icon">🤸</div>
+            <div class="quick-name">拉伸</div>
+          </div>
+          <div class="glass-card quick-item" data-page="music">
+            <div class="quick-icon">🎵</div>
+            <div class="quick-name">音乐</div>
+          </div>
+        </div>
+
+        <!-- 成就提示 -->
+        <div class="glass-card achievement-bar" id="achievement-bar">
+          <div class="achievement-icon">🏆</div>
+          <div class="achievement-content">
+            <div class="achievement-title">下一个成就</div>
+            <div class="achievement-progress" id="achievement-progress">完成5次觉察解锁「初心者」</div>
+          </div>
+          <div class="achievement-badge" id="achievement-badge">0/5</div>
+        </div>
+
       </div>
 
-      <!-- ===== 身体扫描页 ===== -->
+      <!-- ===== 身体扫描页（聊天式） ===== -->
       <div class="page" id="page-scan">
-        <div class="nav-back touchable" data-page="home">←</div>
+        <div class="back-btn" data-page="home">←</div>
 
-        <!-- 准备状态 -->
-        <div class="prepare-section" id="scan-prepare">
-          <div class="prepare-icon pulse-icon">🧘</div>
-          <div class="prepare-title">准备开始身体觉察</div>
-          <div class="prepare-desc">找个舒服的姿势坐着或躺着</div>
-          <div class="prepare-desc">让我们花3分钟，从头到脚感受身体</div>
-          <button class="btn-start touchable" id="btn-start-scan">开始</button>
-        </div>
-
-        <!-- 扫描进行中 -->
-        <div id="scan-active" style="display:none;">
-          <div class="scan-progress">
-            <div class="scan-progress-fill" id="scan-progress-fill" style="width: 0%"></div>
+        <div class="chat-container">
+          <!-- 聊天头部 -->
+          <div class="chat-header">
+            <div class="chat-avatar">🧘</div>
+            <div>
+              <div class="chat-title">身体觉察引导</div>
+              <div class="chat-status" id="scan-status">准备开始</div>
+            </div>
           </div>
 
-          <div class="body-figure">
-            <div class="body-part part-head" id="part-head"></div>
-            <div class="body-part part-forehead" id="part-forehead"></div>
-            <div class="body-part part-eyes" id="part-eyes"></div>
-            <div class="body-part part-chin" id="part-chin"></div>
-            <div class="body-part part-neck" id="part-neck"></div>
-            <div class="body-part part-shoulders" id="part-shoulders"></div>
-            <div class="body-part part-chest" id="part-chest"></div>
-            <div class="body-part part-arms" id="part-arms"></div>
-            <div class="body-part part-abdomen" id="part-abdomen"></div>
-            <div class="body-part part-lowerBack" id="part-lowerBack"></div>
-            <div class="body-part part-thighs" id="part-thighs"></div>
-            <div class="body-part part-calves" id="part-calves"></div>
-            <div class="body-part part-feet" id="part-feet"></div>
+          <!-- 聊天消息区 -->
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-bubble bot">
+              <div class="bubble-text">你好呀！今天想花几分钟，好好感受一下身体吗？</div>
+              <div class="bubble-time">现在</div>
+            </div>
+            <div class="chat-bubble bot">
+              <div class="bubble-text">找个舒服的姿势，坐着或躺着都可以。准备好了就点开始吧~</div>
+            </div>
           </div>
 
-          <div class="part-info">
-            <div class="part-name" id="part-name">头顶</div>
-            <div class="part-guide" id="part-guide">感受你的头顶...</div>
+          <!-- 进度条 -->
+          <div class="progress-bar" id="scan-progress-bar" style="display:none;">
+            <div class="progress-fill" id="scan-progress-fill"></div>
           </div>
 
-          <div class="control-btns">
-            <button class="btn-control touchable" id="btn-pause-scan">暂停</button>
-            <button class="btn-control touchable" id="btn-end-scan">结束</button>
+          <!-- 身体部位展示 -->
+          <div class="body-highlight glass-card" id="body-highlight" style="display:none;">
+            <div class="body-part-name" id="part-name">头顶</div>
+            <div class="body-part-guide" id="part-guide">感受你的头顶...有没有紧绷的感觉？</div>
+            <div class="body-timer" id="part-timer">5</div>
           </div>
-        </div>
 
-        <!-- 完成状态 -->
-        <div class="complete-section" id="scan-complete" style="display:none;">
-          <div class="complete-icon">✨</div>
-          <div class="complete-title">身体觉察完成</div>
-          <div class="complete-desc">你刚刚完成了一次身体觉察</div>
-          <div class="complete-desc">身体会记得这份温柔</div>
-
-          <div class="control-btns">
-            <button class="btn-primary touchable" id="btn-save-record">📝 记录</button>
-            <button class="btn-secondary touchable" id="btn-skip-record">返回首页</button>
+          <!-- 控制按钮 -->
+          <div class="chat-controls" id="scan-controls">
+            <button class="ctrl-btn primary" id="btn-start-scan">开始觉察</button>
+          </div>
+          <div class="chat-controls" id="scan-active-controls" style="display:none;">
+            <button class="ctrl-btn secondary" id="btn-pause-scan">暂停</button>
+            <button class="ctrl-btn secondary" id="btn-end-scan">结束</button>
           </div>
         </div>
       </div>
 
-      <!-- ===== 放松模式选择页 ===== -->
-      <div class="page" id="page-relax">
-        <div class="nav-back touchable" data-page="home">←</div>
-        <div class="select-title">选择放松方式</div>
+      <!-- ===== 完成页面 ===== -->
+      <div class="page" id="page-complete">
+        <div class="back-btn" data-page="home">←</div>
 
-        <div class="mode-card touchable" data-page="breathe">
-          <div class="card-icon">🌬️</div>
-          <div class="card-content">
-            <div class="card-title">深呼吸</div>
-            <div class="card-desc">4-2-6呼吸法</div>
+        <div class="complete-card glass-card">
+          <div class="complete-badge">✨</div>
+          <div class="complete-title">觉察完成！</div>
+          <div class="complete-desc">你今天花时间感受了身体，真棒！</div>
+
+          <div class="complete-stats">
+            <div class="complete-stat">
+              <div class="complete-stat-value" id="complete-duration">3</div>
+              <div class="complete-stat-label">分钟</div>
+            </div>
+            <div class="complete-stat">
+              <div class="complete-stat-value" id="complete-parts">13</div>
+              <div class="complete-stat-label">部位</div>
+            </div>
           </div>
-        </div>
 
-        <div class="mode-card touchable" data-page="stretch">
-          <div class="card-icon">🤸</div>
-          <div class="card-content">
-            <div class="card-title">拉伸放松</div>
-            <div class="card-desc">分部位拉伸</div>
+          <!-- 成就解锁 -->
+          <div class="achievement-unlock" id="achievement-unlock" style="display:none;">
+            <div class="achievement-unlock-icon">🏆</div>
+            <div class="achievement-unlock-content">
+              <div class="achievement-unlock-title">解锁成就！</div>
+              <div class="achievement-unlock-desc" id="unlock-desc">「初心者」- 完成5次觉察</div>
+            </div>
           </div>
-        </div>
 
-        <div class="mode-card touchable" data-page="music">
-          <div class="card-icon">🎵</div>
-          <div class="card-content">
-            <div class="card-title">舒缓音乐</div>
-            <div class="card-desc">白噪音/轻音乐</div>
+          <div class="chat-controls">
+            <button class="ctrl-btn primary" data-page="home">返回首页</button>
           </div>
         </div>
       </div>
 
       <!-- ===== 深呼吸页 ===== -->
       <div class="page" id="page-breathe">
-        <div class="nav-back touchable" data-page="relax">←</div>
-        <div class="breathe-section">
-          <div class="breathe-circle">
-            <div class="circle-core" id="breathe-circle"></div>
-          </div>
-          <div class="phase-text" id="breathe-phase">准备开始</div>
-          <div class="count-down" id="breathe-count">--</div>
+        <div class="back-btn" data-page="home">←</div>
 
-          <div class="time-options">
-            <div class="time-option touchable" data-duration="1">1分钟</div>
-            <div class="time-option active" data-duration="3">3分钟</div>
-            <div class="time-option touchable" data-duration="5">5分钟</div>
+        <div class="breathe-visual">
+          <div class="breathe-circle-outer">
+            <div class="breathe-circle-inner" id="breathe-circle">🧘</div>
           </div>
+          <div class="breathe-phase" id="breathe-phase">准备开始</div>
+          <div class="breathe-count" id="breathe-count">--</div>
+          <div class="breathe-tip" id="breathe-tip">4-2-6呼吸法：吸气4秒，屏住2秒，呼气6秒</div>
+        </div>
 
-          <div class="control-btns">
-            <button class="btn-control btn-play touchable" id="btn-start-breathe">开始</button>
-            <button class="btn-control touchable" id="btn-end-breathe">结束</button>
-          </div>
+        <!-- 时长选择 -->
+        <div class="duration-options">
+          <div class="duration-opt" data-duration="1">1分钟</div>
+          <div class="duration-opt active" data-duration="3">3分钟</div>
+          <div class="duration-opt" data-duration="5">5分钟</div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="ctrl-btn primary" id="btn-start-breathe">开始</button>
+          <button class="ctrl-btn secondary" id="btn-end-breathe">结束</button>
         </div>
       </div>
 
-      <!-- ===== 拉伸选择页 ===== -->
+      <!-- ===== 拉伸页 ===== -->
       <div class="page" id="page-stretch">
-        <div class="nav-back touchable" data-page="relax">←</div>
-        <div class="select-title">选择拉伸部位</div>
+        <div class="back-btn" data-page="home">←</div>
 
-        <div class="stretch-options" id="stretch-select">
-          <div class="stretch-card touchable" data-part="neck">
-            <div class="stretch-icon">🗣️</div>
-            <div class="stretch-name">颈部</div>
+        <!-- 选择部位 -->
+        <div id="stretch-select">
+          <div class="chat-header">
+            <div class="chat-avatar">🤸</div>
+            <div>
+              <div class="chat-title">拉伸放松</div>
+              <div class="chat-status">选择部位</div>
+            </div>
           </div>
-          <div class="stretch-card touchable" data-part="shoulders">
-            <div class="stretch-icon">💪</div>
-            <div class="stretch-name">肩部</div>
-          </div>
-          <div class="stretch-card touchable" data-part="back">
-            <div class="stretch-icon">🧘</div>
-            <div class="stretch-name">腰部</div>
-          </div>
-          <div class="stretch-card touchable" data-part="full">
-            <div class="stretch-icon">✨</div>
-            <div class="stretch-name">全身</div>
+
+          <div class="quick-grid">
+            <div class="glass-card quick-item" data-part="neck">
+              <div class="quick-icon">🗣️</div>
+              <div class="quick-name">颈部</div>
+            </div>
+            <div class="glass-card quick-item" data-part="shoulders">
+              <div class="quick-icon">💪</div>
+              <div class="quick-name">肩部</div>
+            </div>
+            <div class="glass-card quick-item" data-part="back">
+              <div class="quick-icon">🧘</div>
+              <div class="quick-name">腰部</div>
+            </div>
+            <div class="glass-card quick-item" data-part="full">
+              <div class="quick-icon">✨</div>
+              <div class="quick-name">全身</div>
+            </div>
           </div>
         </div>
 
         <!-- 拉伸进行中 -->
-        <div class="stretch-action" id="stretch-action" style="display:none;">
-          <div class="action-figure" id="stretch-figure">🧘</div>
-          <div class="action-info">
-            <div class="action-name" id="stretch-name">颈部前倾</div>
-            <div class="action-guide" id="stretch-guide">慢慢将头向前低下...</div>
+        <div class="stretch-card glass-card" id="stretch-action" style="display:none;">
+          <div class="stretch-animation" id="stretch-anim">🧘</div>
+          <div class="stretch-name" id="stretch-name">颈部前倾</div>
+          <div class="stretch-guide" id="stretch-guide">慢慢将头向前低下...</div>
+          <div class="stretch-timer" id="stretch-count">15</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="stretch-progress"></div>
           </div>
-          <div class="count-down" id="stretch-count">15</div>
-          <div class="control-btns">
-            <button class="btn-control touchable" id="btn-end-stretch">结束</button>
+          <div class="chat-controls">
+            <button class="ctrl-btn secondary" id="btn-end-stretch">结束</button>
           </div>
         </div>
       </div>
 
       <!-- ===== 音乐页 ===== -->
       <div class="page" id="page-music">
-        <div class="nav-back touchable" data-page="relax">←</div>
+        <div class="back-btn" data-page="home">←</div>
 
-        <div class="music-player">
-          <div class="player-icon" id="music-icon">🌊</div>
+        <div class="music-card glass-card">
+          <div class="music-cover" id="music-cover">🌊</div>
           <div class="music-name" id="music-name">海浪声</div>
-          <button class="btn-play-large touchable" id="btn-play-music">播放</button>
+          <div class="music-artist">自然白噪音</div>
+          <div class="music-controls">
+            <div class="music-btn" id="btn-prev-music">⏮</div>
+            <div class="music-btn play" id="btn-play-music">▶</div>
+            <div class="music-btn" id="btn-next-music">⏭</div>
+          </div>
         </div>
 
-        <div class="music-list">
-          <div class="list-title">选择音乐</div>
-          <div class="music-options">
-            <div class="music-option active touchable" data-music="ocean">
-              <span class="opt-icon">🌊</span>
-              <span class="opt-name">海浪声</span>
-            </div>
-            <div class="music-option touchable" data-music="rain">
-              <span class="opt-icon">🌧️</span>
-              <span class="opt-name">雨声</span>
-            </div>
-            <div class="music-option touchable" data-music="forest">
-              <span class="opt-icon">🌲</span>
-              <span class="opt-name">森林鸟鸣</span>
-            </div>
-            <div class="music-option touchable" data-music="night">
-              <span class="opt-icon">🌙</span>
-              <span class="opt-name">夜晚轻音乐</span>
-            </div>
+        <div class="music-grid">
+          <div class="glass-card music-item active" data-music="ocean">
+            <div class="music-item-icon">🌊</div>
+            <div class="music-item-name">海浪声</div>
+          </div>
+          <div class="glass-card music-item" data-music="rain">
+            <div class="music-item-icon">🌧️</div>
+            <div class="music-item-name">雨声</div>
+          </div>
+          <div class="glass-card music-item" data-music="forest">
+            <div class="music-item-icon">🌲</div>
+            <div class="music-item-name">森林</div>
+          </div>
+          <div class="glass-card music-item" data-music="night">
+            <div class="music-item-icon">🌙</div>
+            <div class="music-item-name">夜晚</div>
           </div>
         </div>
       </div>
 
-      <!-- ===== 记录页 ===== -->
-      <div class="page" id="page-diary">
-        <div class="nav-back touchable" data-page="home">←</div>
+      <!-- ===== 统计页 ===== -->
+      <div class="page" id="page-stats">
+        <div class="back-btn" data-page="home">←</div>
 
-        <!-- 无记录状态 -->
-        <div class="empty-state" id="diary-empty">
-          <div class="empty-icon">📝</div>
-          <div class="empty-title">暂无记录</div>
-          <div class="empty-desc">完成身体觉察后可以选择记录</div>
-          <button class="btn-start touchable" data-page="scan">开始觉察</button>
-        </div>
+        <div class="stats-page">
+          <div class="stats-header glass-card">
+            <div class="stats-title">我的觉察记录</div>
+          </div>
 
-        <!-- 记录列表 -->
-        <div class="records-list" id="diary-list" style="display:none;">
-          <div class="list-header">
-            <div class="list-title-text">我的身体记录</div>
-            <div class="list-count" id="diary-count">共 0 条</div>
+          <!-- 日历 -->
+          <div class="stats-calendar glass-card">
+            <div class="calendar-week">
+              <div class="calendar-day-name">一</div>
+              <div class="calendar-day-name">二</div>
+              <div class="calendar-day-name">三</div>
+              <div class="calendar-day-name">四</div>
+              <div class="calendar-day-name">五</div>
+              <div class="calendar-day-name">六</div>
+              <div class="calendar-day-name">日</div>
+            </div>
+            <div class="calendar-days" id="calendar-days"></div>
           </div>
-          <div id="diary-items"></div>
-          <div class="bottom-actions">
-            <button class="btn-export touchable" id="btn-export">导出记录</button>
-            <button class="btn-clear touchable" id="btn-clear">清空全部</button>
+
+          <!-- 统计图表 -->
+          <div class="stats-chart glass-card">
+            <div class="chart-title">本周觉察时长</div>
+            <div class="chart-bars" id="chart-bars"></div>
           </div>
+
+          <!-- 成就列表 -->
+          <div class="settings-group-title">我的成就</div>
+          <div class="achievement-list" id="achievement-list"></div>
         </div>
       </div>
 
       <!-- ===== 设置页 ===== -->
       <div class="page" id="page-settings">
-        <div class="nav-back touchable" data-page="home">←</div>
+        <div class="back-btn" data-page="home">←</div>
 
-        <div class="settings-list">
-          <div class="setting-item">
-            <div class="item-content">
-              <span class="item-icon">🗣️</span>
-              <span class="item-label">语音引导</span>
-            </div>
-            <div class="toggle-switch touchable" id="toggle-voice">
-              <div class="toggle-dot"></div>
-            </div>
-          </div>
+        <div class="settings-header glass-card">
+          <div class="settings-title">设置</div>
+        </div>
 
-          <div class="setting-item">
-            <div class="item-content">
-              <span class="item-icon">⏱️</span>
-              <span class="item-label">语音速度</span>
+        <div class="settings-group">
+          <div class="settings-group-title">提醒设置</div>
+          <div class="glass-card settings-item" id="setting-reminder">
+            <div class="settings-item-icon">🔔</div>
+            <div class="settings-item-content">
+              <div class="settings-item-label">每日提醒</div>
+              <div class="settings-item-desc">每天10:00提醒做觉察</div>
             </div>
-            <div class="speed-options">
-              <div class="speed-option active touchable" data-speed="normal">正常</div>
-              <div class="speed-option touchable" data-speed="slow">慢速</div>
-            </div>
-          </div>
-
-          <div class="setting-item">
-            <div class="item-content">
-              <span class="item-icon">🔊</span>
-              <span class="item-label">点击音效</span>
-            </div>
-            <div class="toggle-switch touchable" id="toggle-sound">
+            <div class="toggle" id="toggle-reminder">
               <div class="toggle-dot"></div>
             </div>
           </div>
         </div>
 
-        <div class="other-section">
-          <div class="other-item touchable" data-page="privacy">
-            <span class="other-icon">📄</span>
-            <span class="other-label">查看隐私政策</span>
-            <span class="other-arrow">→</span>
+        <div class="settings-group">
+          <div class="settings-group-title">声音设置</div>
+          <div class="glass-card settings-item">
+            <div class="settings-item-icon">🔊</div>
+            <div class="settings-item-content">
+              <div class="settings-item-label">背景音乐</div>
+            </div>
+            <div class="toggle" id="toggle-music">
+              <div class="toggle-dot"></div>
+            </div>
           </div>
-          <div class="other-item touchable" id="btn-clear-data">
-            <span class="other-icon">🗑️</span>
-            <span class="other-label">清除所有数据</span>
-            <span class="other-arrow">→</span>
+          <div class="glass-card settings-item">
+            <div class="settings-item-icon">🗣️</div>
+            <div class="settings-item-content">
+              <div class="settings-item-label">语音引导</div>
+            </div>
+            <div class="toggle on" id="toggle-voice">
+              <div class="toggle-dot"></div>
+            </div>
           </div>
         </div>
 
-        <div class="version-section">
-          <div class="version-text">身体轻语 v2.0</div>
-          <div class="version-desc">给身体一点温柔</div>
+        <div class="settings-group">
+          <div class="settings-group-title">其他</div>
+          <div class="glass-card settings-item" data-page="privacy">
+            <div class="settings-item-icon">📄</div>
+            <div class="settings-item-content">
+              <div class="settings-item-label">隐私政策</div>
+            </div>
+            <div class="feature-arrow">→</div>
+          </div>
+          <div class="glass-card settings-item" id="btn-clear-data">
+            <div class="settings-item-icon">🗑️</div>
+            <div class="settings-item-content">
+              <div class="settings-item-label">清除数据</div>
+              <div class="settings-item-desc">删除所有记录</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+          <div>身体轻语 v2.1</div>
+          <div style="margin-top: 8px;">给身体一点温柔 💙</div>
         </div>
       </div>
 
       <!-- ===== 隐私政策页 ===== -->
       <div class="page" id="page-privacy">
-        <div class="nav-back touchable" data-page="settings">←</div>
-        <div class="privacy-content">
-          <div class="privacy-title">「身体轻语」隐私政策</div>
-          <div class="privacy-section">
-            <div class="privacy-section-title">一、信息收集</div>
-            <div class="privacy-text">本应用不收集、不存储、不共享任何用户个人身份信息（如姓名、手机号、身份证号等）。</div>
-          </div>
-          <div class="privacy-section">
-            <div class="privacy-section-title">二、数据存储</div>
-            <div class="privacy-text">所有用户记录的身体状态数据，均默认存储在用户本地设备中，仅用户本人可查看、导出、删除。</div>
-          </div>
-          <div class="privacy-section">
-            <div class="privacy-section-title">三、服务器说明</div>
-            <div class="privacy-text">本应用无后端服务器，无数据上传行为，不会将用户数据用于任何商业用途。</div>
-          </div>
-          <div class="privacy-section">
-            <div class="privacy-section-title">四、功能说明</div>
-            <div class="privacy-text">本应用仅提供身体状态觉察提醒和放松引导，不提供任何医疗诊断、治疗建议。若用户身体出现明显不适，请及时就医。</div>
-          </div>
-          <div class="privacy-section">
-            <div class="privacy-section-title">五、数据清除</div>
-            <div class="privacy-text">用户可随时在设置页面清除所有本地数据。卸载应用后本地存储的数据将被清除。</div>
-          </div>
-          <div class="privacy-section">
-            <div class="privacy-text" style="margin-top: 20px; color: var(--text-muted);">更新日期：2026年3月28日</div>
-          </div>
+        <div class="back-btn" data-page="settings">←</div>
+
+        <div class="settings-header glass-card">
+          <div class="stats-title">隐私政策</div>
+        </div>
+
+        <div class="glass-card" style="padding: 20px; margin: 16px;">
+          <div style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">一、信息收集</div>
+          <div style="font-size: 14px; color: var(--text-light); line-height: 1.8;">本应用不收集任何个人信息，所有数据仅存于本地。</div>
+
+          <div style="font-size: 16px; font-weight: 600; margin: 20px 0 16px;">二、数据存储</div>
+          <div style="font-size: 14px; color: var(--text-light); line-height: 1.8;">所有记录存储在您的设备上，不会上传到服务器。</div>
+
+          <div style="font-size: 16px; font-weight: 600; margin: 20px 0 16px;">三、功能说明</div>
+          <div style="font-size: 14px; color: var(--text-light); line-height: 1.8;">本应用仅提供身体觉察引导，不提供医疗建议。</div>
+
+          <div style="margin-top: 24px; font-size: 12px; color: var(--text-muted);">更新日期：2026年4月</div>
         </div>
       </div>
 
     </div>
+
+    <!-- 底部导航栏 -->
+    <div class="nav-bar">
+      <div class="nav-item active" data-page="home">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-label">首页</div>
+      </div>
+      <div class="nav-item" data-page="scan">
+        <div class="nav-icon">🧘</div>
+        <div class="nav-label">觉察</div>
+      </div>
+      <div class="nav-item" data-page="stats">
+        <div class="nav-icon">📊</div>
+        <div class="nav-label">统计</div>
+      </div>
+      <div class="nav-item" data-page="settings">
+        <div class="nav-icon">⚙️</div>
+        <div class="nav-label">设置</div>
+      </div>
+    </div>
+
   </div>
 
   <!-- JavaScript -->
-  <script src="js/store.js"></script>
-  <script src="js/router.js"></script>
-  <script src="js/modules/scan.js"></script>
-  <script src="js/modules/breathe.js"></script>
-  <script src="js/modules/stretch.js"></script>
-  <script src="js/modules/music.js"></script>
-  <script src="js/modules/diary.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app-new.js"></script>
 
   <!-- Service Worker -->
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js')
-        .then(reg => console.log('SW registered'))
-        .catch(err => console.log('SW registration failed:', err));
+        .then(() => console.log('SW ready'))
+        .catch(() => {});
     }
   </script>
 </body>
