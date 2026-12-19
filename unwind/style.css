@@ -1,0 +1,77 @@
+* {box-sizing:border-box}
+html {background:#101822;color-scheme:dark}
+body {margin:0;color:#fff8ea;font:16px/1.5 system-ui,sans-serif;min-height:100svh;isolation:isolate}
+body::before,body::after {content:"";position:fixed;inset:0;z-index:-2;background:center 58%/cover url(after.jpg)}
+body.night::before {background-image:url(night.jpg)}
+body::after {z-index:-1;background:linear-gradient(#090f20a6,#17183155 41%,#0c1228a8 65%,#080f1ff7);transition:background-color .4s}
+body.dim::after {background-color:#030712ee}
+header,nav,.time {display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header {padding:clamp(16px,4vw,38px) 6vw}
+strong {font:24px Georgia,serif}
+button,summary,a,input {cursor:pointer;color:inherit}
+button {font:inherit;background:transparent;border:0;padding:12px 15px;border-radius:40px}
+button:hover {background:#ffffff17}
+header button {border:1px solid #ffffff50;font-size:14px}
+main,footer {width:min(92vw,540px);margin:auto;text-align:center}
+nav {background:#13182785;padding:5px;border-radius:48px;gap:2px;width:max-content;max-width:100%;margin:2vh auto}
+nav button {font-size:clamp(12px,3.35vw,15px);padding:11px clamp(9px,3vw,22px)}
+nav [aria-pressed=true] {background:#f6ebdd;color:#20243a}
+nav [aria-pressed=true]:hover {background:#fff3e4}
+article {padding:clamp(12px,6vh,64px) 0 0;text-shadow:0 2px 16px #132038aa}
+h1 {font:normal clamp(40px,7vw,69px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+#cue {max-width:390px;margin:18px auto;min-height:4.5em;padding:0 10px;font-size:18px}
+#play {background:#fff3df;color:#222c48;width:84px;height:84px;box-shadow:0 0 0 10px #ffffff20,0 10px 40px #16224350;font-size:26px}
+#play:hover {transform:scale(1.04)}
+#status {font-size:14px;min-height:22px}
+.time {font-size:13px;font-variant-numeric:tabular-nums}
+input {accent-color:#f7e5cc}
+input[type=range] {flex:1;min-width:0;height:38px}
+label {display:inline-flex;gap:8px;padding:10px;font-size:14px;align-items:center}
+details {font-size:14px;padding:10px 0}
+summary {padding:6px}
+ol {text-align:left;line-height:1.7;background:#111a2ace;border-radius:18px;padding:22px 22px 22px 44px}
+li {padding:5px}
+footer {font-size:13px;padding:1rem 0 2rem;color:#e0e1ea}
+footer p {margin:6px auto;max-width:405px}
+a {display:inline-block;padding:8px}
+@media(max-width:500px){body::before {background-position:59% center}strong {font-size:20px}}
+body.night::after {background-color:#030c2033}
+body.dim::after {background-color:#02050bfa}
+body.dim {color:#aaabae}
+.dim #play,.dim nav [aria-pressed=true] {background:#9a9ea8}
+.transport,.tools {display:flex;align-items:center;justify-content:center;gap:24px}
+.transport button:not(#play) {background:#151b30a6;min-width:56px;padding:13px 8px;font-size:14px}
+#play {display:grid;place-items:center}
+#play::before {content:"";border:14px solid transparent;border-left:22px solid currentColor;border-right:0;margin-left:5px}
+#play.playing::before {border:0;border-inline:7px solid currentColor;width:7px;height:24px;margin:0}
+#play.playing {animation:breathe 7s ease-in-out infinite}
+@keyframes breathe {50% {box-shadow:0 0 0 18px #ffffff15,0 0 0 35px #ffffff09}}
+.tools {gap:8px;margin-top:10px}
+.tools > * {border-radius:30px;border:1px solid #ffffff48;text-decoration:none;font-size:14px;padding:10px 18px;background:#10192960}
+.tools > *:hover {background:#ffffff24}
+#shareNote {font-size:14px;overflow-wrap:anywhere}
+#shareNote:empty {display:none}
+label small {opacity:.85;font-size:12px}
+#voice {width:18px;height:18px}
+#cue {text-shadow:0 1px 6px #131527}
+#status {margin:12px 0 0}
+ol {list-style:none;padding:16px}
+li button {text-align:left;display:flex;gap:15px;border-radius:10px;width:100%;padding:8px}
+li time {font-variant-numeric:tabular-nums;color:#ffdeb4}
+li [aria-current=true] {background:#ffffff15}
+:focus-visible {outline:3px solid #ffe8ba;outline-offset:3px}
+@media(max-width:600px) {
+  body.night::before {background-position:46% center}
+  article {padding-top:2vh}
+  #cue {font-size:17px}
+}
+@media(max-height:720px) {
+  header {padding-block:10px}
+  article {padding-top:0}
+  h1 {font-size:40px}
+  #cue {margin-block:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #play.playing {animation:none}
+  body::after {transition:none}
+}
