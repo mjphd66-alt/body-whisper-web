@@ -3,14 +3,14 @@
  * 提供离线支持和资源缓存
  */
 
-const CACHE_NAME = 'bodywhisper-v2';
+const CACHE_NAME = 'bodywhisper-v3';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/css/main.css',
-  '/js/app.js',
-  '/assets/icons/icon-192.svg'
+  './',
+  './index.html',
+  './manifest.json',
+  './css/main.css',
+  './js/app.js',
+  './assets/icons/icon-192.svg'
 ];
 
 // 安装事件 - 缓存静态资源
@@ -32,7 +32,7 @@ self.addEventListener('activate', (event) => {
       .then(cacheNames => {
         return Promise.all(
           cacheNames
-            .filter(name => name !== CACHE_NAME)
+            .filter(name => name.startsWith('bodywhisper-') && name !== CACHE_NAME)
             .map(name => caches.delete(name))
         );
       })
@@ -42,7 +42,9 @@ self.addEventListener('activate', (event) => {
 
 // 请求拦截 - 缓存优先策略
 self.addEventListener('fetch', (event) => {
-  // 只处理同源请求
+  // Keep media range requests and the standalone player out of the home page cache.
+  if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
+  if (event.request.url.startsWith(new URL('unwind/', self.registration.scope).href)) return;
   if (event.request.url.startsWith(self.location.origin)) {
     event.respondWith(
       caches.match(event.request)
@@ -66,7 +68,7 @@ self.addEventListener('fetch', (event) => {
             .catch(() => {
               // 网络失败，返回首页（离线回退）
               if (event.request.mode === 'navigate') {
-                return caches.match('/index.html');
+                return caches.match('./index.html');
               }
               return new Response('离线状态', { status: 503 });
             });
