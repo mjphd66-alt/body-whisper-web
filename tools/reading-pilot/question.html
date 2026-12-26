@@ -1,0 +1,24 @@
+<section class="trial" aria-labelledby="question">
+  <p class="label">Optional · For adults</p>
+  <h2 id="question">Would you keep both readings?</h2>
+  <p>@@OFFER@@</p>
+  <p id="unavailable">Choices are closed. Enjoy the free chapter without sending an answer.</p>
+  <div id="survey" hidden>
+    <p>We count only answers you choose to submit. Your reading progress stays on this page. The app keeps your choice and a one-way digest of a temporary random undo code. It does not save your name or contact details. Hosting providers may process network details.</p>
+    <p class="limit">Withdraw here before <strong id="deadline"></strong>. Refreshing, leaving or closing the page loses the code. After that or after expiry you cannot withdraw. Closing this tab does not withdraw an answer.</p>
+    <fieldset id="picks">
+      <legend>Choose one, or skip</legend>
+      <label><input type="radio" name="preference" value="consider" autocomplete="off">I’d consider US$3 for both texts</label>
+      <label><input type="radio" name="preference" value="free" autocomplete="off">I’d keep only the free chapter</label>
+      <label><input type="radio" name="preference" value="pass" autocomplete="off">I’m not interested</label>
+    </fieldset>
+    <label class="consent" id="permission"><input type="checkbox" id="consent" autocomplete="off">I’m an adult and choose to add this answer to the anonymous count.</label>
+    <div class="buttons">
+      <button id="submit" disabled>Submit choice</button>
+      <button id="skip">Skip without sending</button>
+      <button id="withdraw" hidden>Withdraw</button>
+      <button id="retry" hidden>Retry safely</button>
+    </div>
+    <p id="receipt" role="status" aria-live="polite">Nothing sent from this page. Earlier submissions are unaffected.</p>
+  </div>
+</section>
