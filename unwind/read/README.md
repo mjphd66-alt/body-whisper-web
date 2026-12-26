@@ -1,3 +1,33 @@
+# The last line
+
+At the end of the workday, picture a desk beside a window.
+
+On the desk, a square of light touches an open notebook.
+
+You can leave the last line just as it is.
+
+<details>
+<summary>Read part 2 of 3</summary>
+
+Let your hands find a place to rest.
+
+Perhaps you feel the cloth of a sleeve against your wrist.
+
+</details>
+
+<details>
+<summary>Read part 3 of 3</summary>
+
+In the window, the first few lights are coming on across the street.
+
+For a moment, there is room to sit and look.
+
+When you are ready, let your eyes settle on something nearby.
+
+</details>
+
+---
+
 # Silent reading room
 
 Open index.html in a recent browser with the repository folders together. The short exercise uses the existing public text catalog in ../voice/edition.js. The guide runs entirely on the device. No audio playback, account or server is needed. The optional support check only looks for a local English voice after you disconnect and request it.
