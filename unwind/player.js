@@ -35,7 +35,14 @@ const speech = window.speechSynthesis;
 const statusText = get('#status');
 let current;
 let lastPrompt;
-voice.disabled = !speech;
+let localVoice;
+function refreshVoice() {
+  localVoice = speech?.getVoices().find(v => v.localService && /^en(-|_|$)/i.test(v.lang));
+  voice.disabled = !localVoice;
+  if (!localVoice) voice.checked = false;
+}
+speech?.addEventListener('voiceschanged', refreshVoice);
+refreshVoice();
 const format = time => Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2,'0');
 
 
@@ -57,7 +64,9 @@ function update() {
   });
   if (!voice.checked || audio.paused || audio.seeking || time > prompt[0] + 5) return;
   const words = new SpeechSynthesisUtterance(prompt[1]);
-  words.lang = 'en-US';
+  if (!localVoice) return;
+  words.voice = localVoice;
+  words.lang = localVoice.lang;
   words.rate = 0.82;
   words.volume = 0.65;
   words.onerror = event => {

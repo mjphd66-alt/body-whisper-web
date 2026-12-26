@@ -14,6 +14,7 @@
 <body>
 <header><strong>◐ &nbsp; Body Whisper</strong><button id="dim" aria-pressed="false">Dim screen</button></header>
 <main>
+<a href="voice/index.html">Prefer just a voice? Listen without waves →</a>
 <nav aria-label="Choose a session">
 <button id="session-after" aria-pressed="true">After work · 3 min</button>
 <button id="session-night" aria-pressed="false">Before bed · 8 min</button>
@@ -31,7 +32,7 @@
 <section>
 <div class="time"><span id="elapsed">0:00</span><input aria-label="Playback position" type="range" disabled value="0" min="0" max="180" step="1"><span id="total">3:00</span></div>
 <audio preload="metadata"></audio>
-<label><input type="checkbox" id="voice"> Spoken prompts <small>Device voice</small></label>
+<label><input type="checkbox" id="voice"> Spoken prompts <small>Local English voice if available</small></label>
 <div class="tools">
 <button id="share">Share session</button>
 <a id="download" download>Save MP3</a>
@@ -42,11 +43,7 @@
 </main>
 <footer>
 <p>Music fades out automatically. MP3 includes music only.</p>
-<details><summary>Interested in longer sessions?</summary>
-<p>We’re considering a $5 pack of 20- and 30-minute mixes. This is an interest check. There’s no charge.</p>
-<a href="https://github.com/mjphd66-alt/body-whisper-web/issues/new?title=Longer%20mixes%20interest&amp;body=I%20would%20consider%20the%20%245%20extended%20pack.%20My%20preferred%20length%20is%3A%20" target="_blank" rel="noopener">Share interest on GitHub ↗</a>
-<p>Public feedback requires a GitHub account. Please leave out personal health information.</p>
-</details>
+<a href="voice/index.html">Try the voice-only edition · Explore longer sessions →</a>
 </footer>
 <script src="player.js"></script>
 </body>
