@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>The last line · Body Whisper</title>
+<title>Body Whisper · Listening room</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="window.css">
+<script defer src="edition.js"></script>
 <script defer src="player.js"></script>
 <script defer src="choice.js"></script>
 </head>
@@ -16,17 +17,17 @@
 <main>
 <section class="cover">
 <div>
-<small>AFTER WORK &nbsp; / &nbsp; A SHORT LISTEN</small>
+<small>THE LISTENING ROOM</small>
 <h1>The last line</h1>
 <p class="deck">A notebook, a window and a moment to leave a sentence unfinished.</p>
-<p>No music, nature sounds or bells. For adults taking a quiet break. Start at low volume, away from driving or other tasks.</p>
+<p>For adults at rest. Voice only, without music, nature sounds or bells. Start at low volume. Leave driving and other tasks for later.</p>
 </div>
 <svg viewBox="0 0 380 264" aria-hidden="true">
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#39576b"/><stop offset=".54" stop-color="#ae7b81"/><stop offset="1" stop-color="#ffcb90"/></linearGradient>
 <linearGradient id="table"><stop stop-color="#4e393a"/><stop offset="1" stop-color="#876059"/></linearGradient>
 <clipPath id="window"><path d="M54 178V83C54 -20 312 -20 312 83V178Z"/></clipPath>
-<pattern id="lines" width="75" height="6" patternUnits="userSpaceOnUse"><path stroke="#997a65" opacity=".55" d="M0 0H75"/></pattern>
+<pattern id="ruled" width="75" height="6" patternUnits="userSpaceOnUse"><path stroke="#997a65" opacity=".55" d="M0 0H75"/></pattern>
 </defs>
 <g clip-path="url(#window)">
 <path fill="url(#sky)" d="M0 0H380V180H0Z"/>
@@ -40,54 +41,80 @@
 <path fill="#ffca8f" opacity=".45" d="M191 180H305L269 264H123Z"/>
 <path fill="#30282b" d="M77 234L122 194L272 201L256 252Z"/>
 <path fill="#efc995" d="M84 229L122 190Q168 185 193 198Q229 190 272 198L254 247Q203 232 164 240Q131 228 84 229Z"/>
-<path fill="url(#lines)" transform="matrix(1 .07 -.72 1 130 195)" d="M0 0h48v24H0z M0 25h26v6H0z"/>
+<path fill="url(#ruled)" transform="matrix(1 .07 -.72 1 130 195)" d="M0 0h48v24H0z M0 25h26v6H0z"/>
 <path stroke="#785545" fill="none" d="M193 198L164 240"/>
 <path stroke="#20282b" stroke-width="4" d="M202 222L262 212"/>
 <path fill="#20282b" d="M86 174Q62 154 80 154H94V159H82Q72 159 86 168V148H126L122 187H90Z"/>
 <ellipse fill="#ad7860" cx="106" cy="148" rx="20" ry="4"/>
 </svg>
 </section>
-<section id="listen" aria-label="Preview player">
-<small id="source">DEVICE READING</small>
-<p id="note">Eight lines read by a local English device voice. A 1.9 second pause follows each line. Timing and tone vary. Resume repeats the current line.</p>
+<section id="listen" aria-label="Listening room">
+<div id="pickers">
+<div id="library" hidden>
+<label for="work">Story</label>
+<select id="work"></select>
+</div>
+<div><label for="mode">How would you like to try it?</label>
+<select id="mode">
+<option value="fixed">Fixed recording</option>
+<option value="device">Device reading</option>
+<option value="text">Text only</option>
+</select>
+</div></div>
+<p id="note"></p>
+<audio id="take" preload="metadata" hidden></audio>
+<div id="transport">
 <div id="controls">
-<button id="play" disabled>Play</button><button id="stop" disabled>Stop</button>
+<button id="play" disabled>Play</button>
+<button id="stop" disabled>Stop</button>
 <span id="clock">0:00</span>
 </div>
-<progress id="meter" aria-label="Progress" max="8" value="0"></progress>
-<p id="cue">At the end of the workday, picture a desk beside a window.</p>
+<input id="seek" type="range" aria-label="Recording position" min="0" max="1" step=".01" value="0" disabled hidden>
+<progress id="meter" aria-label="Device reading progress" max="1" value="0" hidden></progress>
+</div>
+<p id="cue"></p>
+<span class="caption" id="position"></span>
 <p role="status" id="notice"></p>
-<details id="script"><summary>Read all eight lines</summary>
-<p>At the end of the workday, picture a desk beside a window.</p>
-<p>On the desk, a square of light touches an open notebook.</p>
-<p>You can leave the last line just as it is.</p>
-<p>Let your hands find a place to rest.</p>
-<p>Perhaps you feel the cloth of a sleeve against your wrist.</p>
-<p>In the window, the first few lights are coming on across the street.</p>
-<p>For a moment, there is room to sit and look.</p>
-<p>When you are ready, let your eyes settle on something nearby.</p>
+<div id="navigate">
+<label for="chapter">Go to a chapter</label>
+<select id="chapter"></select>
+</div>
+<details id="script"><summary>Read or choose a passage</summary>
+<div id="lines"></div>
 </details>
-<noscript>Enable JavaScript for playback and the optional choice.</noscript>
+<noscript>Enable JavaScript to open this edition.</noscript>
 </section>
 <section class="interest">
-<small>OPTIONAL &nbsp; / &nbsp; AFTER THE PREVIEW</small>
+<small>OPTIONAL &nbsp; / &nbsp; PRIVATE CHOICE</small>
 <h2>Which would you keep?</h2>
-<p>Imagine two offline MP3s with transcripts, yours to replay without an app or subscription. One voice throughout. The recordings are still planned. US$5 once for both is a question only. Nothing to buy or reserve.</p>
-<fieldset id="options" disabled>
-<legend>Which would you play first?</legend>
-<label><input autocomplete="off" type="radio" name="length" value="20"><span><strong>20 min · Closing the notebook</strong>Leave a task on paper, rest your hands and step away from the desk.</span></label>
-<label><input autocomplete="off" type="radio" name="length" value="30"><span><strong>30 min · The linen cupboard</strong>Follow a folded quilt through a quiet house, from the spare room to a window seat.</span></label>
+<p>Imagine two voice-only MP3s with transcripts to keep offline. These are planned lengths. No checkout, order, charge or subscription.</p>
+<div id="context" role="status"></div>
+<p id="limits">This describes the current player run. Only uninterrupted coverage from the beginning to the end counts as finished. Pauses are fine. Seeking or changing speed counts as partial. It cannot prove anyone listened.</p>
+<fieldset id="options">
+<legend>Which story would you try first?</legend>
+<label><input autocomplete="off" type="radio" name="length" value="20"><span><strong>20 min · Closing the notebook</strong>Leave a task on paper and step away from the desk.</span></label>
+<label><input autocomplete="off" type="radio" name="length" value="30"><span><strong>30 min · The linen cupboard</strong>Follow a quilt from a spare room to a window seat.</span></label>
 </fieldset>
-<fieldset id="price" disabled>
-<legend>Would you consider US$5 once for the pair?</legend>
-<label><input autocomplete="off" type="radio" name="price" value="pair">I’d consider US$5 for both</label>
-<label><input autocomplete="off" type="radio" name="price" value="free">I’d only use the free version</label>
+<fieldset id="price">
+<legend>Which option would you consider?</legend>
+<label><input autocomplete="off" type="radio" name="price" value="free"><span><strong>Keep using free audio</strong>For example, Relax is a free 10-minute meditation download without music on Payhip. It is a separate work.</span></label>
+<label><input autocomplete="off" type="radio" name="price" value="pair"><span><strong>Consider US$5 once for the pair</strong>Both planned stories as offline files. This is a hypothetical choice only.</span></label>
 </fieldset>
-<p id="privacy">Your choice stays in this tab’s memory. Nothing is sent or saved to disk. Clear it here or reload. No account or public comment.</p>
-<div><button id="save" disabled>Keep in this tab</button> <button id="clear" disabled>Clear</button></div>
-<p id="feedback" role="status">Play the preview or open the transcript first.</p>
+<p id="privacy">Your choice stays in this tab’s memory. Nothing is sent. Clear it or reload to forget it. No account or public comment.</p>
+<div id="actions">
+<button id="save" disabled>Keep in this tab</button>
+<button id="clear">No thanks</button>
+</div>
+<p id="feedback" role="status">Choose both answers or skip. No playback history is saved.</p>
+<details id="lab" hidden>
+<summary>Local totals &amp; limits</summary>
+<p>Each row counts confirmed, unwithdrawn choices for one story, mode and playback state in this run. The denominator is voluntary responses in that row. It excludes declines. New tabs can vote again. No unique listener, attention or purchase data.</p>
+<button id="refresh">Show current totals</button>
+<div id="counts" role="status"></div>
+</details>
 </section>
 </main>
+<button id="quick" hidden>Stop playback</button>
 <footer>Body Whisper &nbsp; / &nbsp; A quiet break for adults</footer>
 </body>
 </html>

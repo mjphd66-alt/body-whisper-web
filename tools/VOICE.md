@@ -1,19 +1,26 @@
-# Body Whisper · The last line
+# Body Whisper · Listening room
 
-Open `unwind/voice/index.html` directly in a browser with JavaScript. Extract the whole folder first. Read the transcript if your browser has no local English speech voice. Play uses the first English voice reported as local by the browser. Nothing is recorded. The timer measures elapsed playback including pauses between lines. Device speed and timbre vary. Pause cancels the current line and Resume restarts that line. No MP3, speech model or provider credentials are required.
+Open `unwind/voice/index.html` in a browser after extracting the folder. The repository includes the eight-line preview with text and optional local English device speech. It contains no new recordings or long manuscripts. Device playback uses the first English voice marked local by the browser. Duration varies and Resume repeats the current passage. If no local voice is available, use Text only.
 
-The page has a separate entry from the older soundscapes. It adds no background sound and makes no external requests or persistent writes. Static hosting can log visits independently. Opening the transcript also unlocks the optional questions for readers. Choose both a preferred length and a hypothetical one-time price response. Ordinary file and static hosting modes do not send the answer. Reload discards it.
+## What gets counted
 
-## Local exercise
+The page keeps a single current run in memory. It sends no playback events. Ordinary file and static modes keep the optional choice in that tab. Reloading clears it. External hosts can log visits independently.
 
-Run `python -B tools/local_review.py` with Python 3.10+ from the repository root. Open the printed loopback address in one tab. This server serves only the device preview. No installations are needed. Use synthetic answers only.
+* Fixed audio needs a natural end, a single played range covering the recording, enough playing time at normal speed and no seeking. A seek, speed change or mute during play disqualifies completion. Pauses are allowed. Use Stop then Play for a fresh run.
+* Local speech must start and end each passage in order. Moving to a different passage disqualifies completion. Text has no playback.
+* Switching stories or modes resets the current sample. A saved choice retains the original sample, even across retries. Finished playback cannot establish attention, identity or willingness to pay.
+* The preferred length and hypothetical one-time US$5 response are independent of which story was tried. The denominator in each displayed row is confirmed, unwithdrawn choices for that story, mode, playback state and length preference. Declines and people who never responded are unknown. Multiple tabs can represent one person. These counts are neither sales nor a conversion rate.
 
-1. Start playback or open the transcript, choose two options and press Add to local test.
-2. A confirmed response locks that answer. Withdraw from the same tab before reloading to undo it. A failed response is ambiguous. Retry with the same key or withdraw. No automatic retries.
-3. Stop with Ctrl+C to print four synthetic counts and discard memory. No individual answers, contact information, request headers or network addresses are logged. The terminal may retain the printed totals.
+## Local rehearsal
 
-Each process is its own test batch. Only matching-origin JSON with exactly a batch, an ephemeral random undo key and one of four combinations or withdrawal is accepted. In memory, the digest of that key maps to an option or withdrawal marker. Replays cannot restore a withdrawn answer. Restarting loses every answer. Reloading loses the tab’s undo key. A fresh tab may count again, so these are rehearsal operations only. This is a small single-threaded tool for a trusted local machine with a capacity of 1024 keys including withdrawals. Never expose it through a tunnel or use it for a public poll.
+Run `python -B tools/local_review.py --practice` from the repository root with Python 3.10+. Open the printed loopback address. Use only fictional answers in this practice process. Each process starts empty. A separately approved voluntary local session uses a separate process without the practice flag.
 
-## Release limits
+1. Try the page or skip playback. No thanks sends nothing. Only Add to local count posts an answer.
+2. Open Local totals and request a snapshot. No automatic polling is used. Withdraw in the same tab before closing or reloading. On a missing response, retry with the same key or withdraw.
+3. Stop with Ctrl+C to discard all counts. No answer files, cookies, request metadata or access logs are written by the application.
 
-This branch is for review. The US$5 pair is a hypothetical offer. There is no checkout or public collection endpoint. Do not publish a recording without explicit rights to its voice and standalone redistribution. A production study would require separate approval and review of transport, hosting logs, retention, abuse controls and withdrawal. Keep test and live counts separate.
+The server accepts same-origin JSON with exactly the current process batch, a random per-answer undo key and an enumerated operation. It stores only a key digest and an option or withdrawal marker in volatile memory. A withdrawn key cannot be reactivated. The limit is 1,024 keys including markers. A restart loses every answer. The client classifies playback, so a submitted category is not independent evidence. Use a trusted local machine. Do not expose the server to a network or tunnel. It has no public collection or checkout service.
+
+## Preparing a separate recording edition
+
+Use a private copy. Keep the original catalog and all unreleased material out of public commits. In `edition.js`, set the story ID to `desk`, `quilt` or `window`. Supply title, intro, an array of passage strings and chapters as pairs of zero-based passage index and label. Use a local, rights-cleared MP3 filename with letters, digits, underscores or hyphens. Set `file`, measured `duration` in seconds, `starts` in seconds from zero in strictly increasing order, and a clear `disclosure` including voice origin, scope and actual duration. The optional `parts` array supplies navigation points for an excerpt. The browser rejects timing mismatches greater than a quarter second. Check final timing, rights and release approval separately. Never include local review tools or response data in a buyer package.

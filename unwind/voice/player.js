@@ -1,144 +1,324 @@
 (() => {
-  const el = id => document.getElementById(id);
-  const play = el('play'), stop = el('stop'), meter = el('meter');
-  const lines = Array.from(document.querySelectorAll('#script p'), p => p.textContent);
-  const notice = message => { el('notice').textContent = message; };
-  const time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  function state(mode) {
-    play.textContent = mode === 'playing' ? 'Pause' : mode === 'paused' ? 'Resume' : 'Play';
-    stop.disabled = mode === 'idle';
-    if (mode === 'playing') document.dispatchEvent(new Event('preview'));
-  }
-  function line(index) {
-    el('cue').textContent = lines[index];
-    document.querySelectorAll('#script p').forEach((p, i) => {
-      if (i === index) p.setAttribute('aria-current', 'true');
-      else p.removeAttribute('aria-current');
-    });
-  }
-
-  // Only a separately assembled recording edition supplies this element.
-  const take = el('take');
-  if (take) {
-    const starts = take.dataset.starts.split(',').map(Number);
-    function update() {
-      const s = take.currentTime;
-      const length = take.duration;
-      if (!Number.isFinite(length)) return;
-      meter.max = length;
-      meter.value = s;
-      el('clock').textContent = time(s) + ' / ' + time(length);
-      line(Math.max(0, starts.filter(t => t <= s).length - 1));
-    }
-    const failed = () => {
-      state('idle');
-      notice('Recording unavailable. Extract the complete folder or read the transcript.');
-    };
-    take.onloadedmetadata = () => { update(); play.disabled = false; };
-    take.onerror = failed;
-    if (take.error) failed();
-    else if (take.readyState) take.onloadedmetadata();
-    take.ontimeupdate = update;
-    take.onplaying = () => { state('playing'); notice(''); };
-    take.onpause = () => {
-      if (take.currentTime && !take.ended) state('paused');
-    };
-    take.onended = () => { state('idle'); notice('End of preview.'); };
-    play.onclick = () => take.paused ? take.play().catch(e => {
-      if (e.name !== 'AbortError') failed();
-    }) : take.pause();
-    stop.onclick = () => {
-      take.pause();
-      take.currentTime = 0;
-      update();
-      state('idle');
-      notice('Stopped.');
-    };
-    window.addEventListener('pagehide', () => take.pause());
-    return;
-  }
-
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const work = byId('work'), mode = byId('mode'), chapter = byId('chapter');
+  const play = byId('play'), stop = byId('stop'), seek = byId('seek');
   const speech = window.speechSynthesis;
-  let voice, index = 0, elapsed = 0, started, delay, ticker, epoch = 0, active = false;
+  const say = text => { byId('notice').textContent = text; };
+  const chapters = () => medium === 'fixed' && book.parts ? book.parts : book.chapters;
+  const time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  let book, medium, audio, cursor, voice, timer, ticker, generation = 0;
+  let controlsVisible = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(([entry]) => {
+      controlsVisible = entry.isIntersecting;
+      byId('quick').hidden = !running || controlsVisible;
+    }).observe(byId('controls'));
+  }
+  byId('quick').onclick = () => stop.click();
+  let verdict, elapsed, since, started, skipped, running, finished;
+
+  function status(value) {
+    verdict = value;
+    window.currentSample = Object.freeze({story: book.id, mode: medium, result: value});
+    document.dispatchEvent(new Event('samplechange'));
+  }
+  function reset() {
+    started = skipped = running = finished = false;
+    elapsed = 0;
+    since = null;
+    status('none');
+  }
+  function freeze() {
+    if (since !== null) elapsed += performance.now() - since;
+    since = null;
+  }
+  function controls() {
+    play.textContent = finished ? 'Replay' : running ? 'Pause' : started ? 'Resume' : 'Play';
+    byId('quick').hidden = !running || controlsVisible;
+    stop.disabled = !started && !skipped;
+  }
+  function highlight(index) {
+    if (index === cursor) return;
+    const rows = byId('lines').children;
+    rows[cursor]?.removeAttribute('aria-current');
+    cursor = index;
+    rows[index].setAttribute('aria-current', 'true');
+    byId('cue').textContent = book.lines[index];
+    byId('position').textContent = 'Passage ' + (index + 1) + ' of ' + book.lines.length;
+    chapter.selectedIndex = chapters().filter(([i]) => i <= index).length - 1;
+    byId('meter').value = index;
+  }
+  function markSkipped() {
+    skipped = true;
+    if (started || verdict === 'complete') status('partial');
+  }
+  function markStarted() {
+    running = started = true;
+    if (since === null) since = performance.now();
+    status('partial');
+    controls();
+  }
+
+  // A finished run is playback evidence only. No listener identity or history.
+  function updateRecording() {
+    const s = audio.currentTime;
+    seek.value = s;
+    seek.setAttribute('aria-valuetext', time(s));
+    byId('clock').textContent = time(s) + ' / ' + time(book.duration);
+    highlight(Math.max(0, book.starts.filter(t => t <= s).length - 1));
+  }
+  function openRecording() {
+    const a = document.createElement('audio');
+    a.id = 'take';
+    a.hidden = true;
+    a.preload = 'metadata';
+    byId('take').replaceWith(a);
+    audio = a;
+    const listen = (type, fn) => a.addEventListener(type, () => {
+      if (a === audio) fn();
+    });
+    const fail = () => {
+      freeze();
+      if (started) markSkipped();
+      running = false;
+      play.disabled = seek.disabled = true;
+      controls();
+      say('Recording unavailable or mismatched. Extract all files, or choose Text only.');
+    };
+    listen('loadedmetadata', () => {
+      if (!Number.isFinite(a.duration) || Math.abs(a.duration - book.duration) > 0.25) return fail();
+      play.disabled = seek.disabled = false;
+      seek.max = a.duration;
+      updateRecording();
+      say('Ready. Playback starts only when you press Play.');
+    });
+    listen('error', fail);
+    listen('playing', () => {
+      if (a.paused) return;
+      if (a.muted || !a.volume || a.playbackRate !== 1) markSkipped();
+      markStarted();
+      say('Playing the fixed recording.');
+    });
+    listen('seeking', () => {
+      if (!started && a.currentTime === 0) return;
+      markSkipped();
+      finished = false;
+      controls();
+    });
+    listen('ratechange', markSkipped);
+    listen('volumechange', () => { if (a.muted || !a.volume) markSkipped(); });
+    listen('pause', () => {
+      freeze();
+      running = false;
+      controls();
+      if (started && !a.ended && !a.error) say('Paused.');
+    });
+    listen('waiting', freeze);
+    listen('timeupdate', updateRecording);
+    listen('ended', () => {
+      freeze();
+      running = false;
+      finished = true;
+      const spans = a.played;
+      const covered = spans.length === 1 && spans.start(0) <= 0.08 &&
+        spans.end(0) >= a.duration - 0.15 && elapsed / 1000 >= a.duration - 0.45;
+      status(!started ? 'none' : !skipped && covered ? 'complete' : 'partial');
+      controls();
+      say(verdict === 'complete' ? 'Recording finished.' : 'End reached without a full play.');
+    });
+    a.src = book.file;
+    updateRecording();
+  }
+  function seekTo(seconds) {
+    if (!audio || seek.disabled) return;
+    markSkipped();
+    finished = false;
+    audio.currentTime = Math.min(seconds, audio.duration);
+    updateRecording();
+    controls();
+    say('Position changed. Stop and play from the beginning for a fresh run.');
+  }
+  seek.oninput = () => seekTo(Number(seek.value));
+
   function findVoice() {
-    if (!stop.disabled) return;
+    if (medium !== 'device' || running) return;
     voice = speech?.getVoices().find(v => v.localService && /^en(-|_|$)/i.test(v.lang));
     play.disabled = !voice;
-    notice(voice ? 'Local synthetic English voice ready.' :
-      'No local English voice detected. Read the transcript below instead.');
+    if (!voice) say('No local English voice detected. You can choose Text only.');
+    else if (!started) say('Local English voice ready.');
   }
-  speech?.addEventListener('voiceschanged', findVoice);
-  findVoice();
-
   function tick() {
-    const ms = elapsed + (active ? performance.now() - started : 0);
-    el('clock').textContent = time(ms / 1000);
+    const ms = elapsed + (since === null ? 0 : performance.now() - since);
+    byId('clock').textContent = time(ms / 1000) + ' elapsed';
   }
-  function halt(paused, message) {
-    ++epoch;
-    clearTimeout(delay);
+  function cancelSpeech() {
+    ++generation;
+    clearTimeout(timer);
     clearInterval(ticker);
-    if (active) {
-      elapsed += performance.now() - started;
-      active = false;
-      speech.cancel();
-    }
-    if (!paused) {
-      elapsed = index = meter.value = 0;
-      line(0);
-    }
-    tick();
-    state(paused ? 'paused' : 'idle');
-    notice(message);
+    freeze();
+    if (running && medium === 'device') speech.cancel();
+    running = false;
   }
-  function next(run) {
-    if (run !== epoch) return;
-    if (index === lines.length) {
-      tick();
-      const total = el('clock').textContent;
-      halt(false, 'Finished in ' + total + ' of playback on this device.');
-      meter.value = lines.length;
-      el('clock').textContent = total;
-      line(lines.length - 1);
-      return;
-    }
-    line(index);
-    meter.value = index;
-    const words = new SpeechSynthesisUtterance(lines[index]);
+  function speak(index, token) {
+    if (token !== generation) return;
+    highlight(index);
+    const words = new SpeechSynthesisUtterance(book.lines[index]);
+    let began = false;
     words.voice = voice;
     words.lang = voice.lang;
-    words.volume = 0.65;
     words.rate = 0.82;
+    words.volume = 0.65;
     words.onstart = () => {
-      if (run === epoch) {
-        clearTimeout(delay);
-        state('playing');
-        notice('Line ' + (index + 1) + ' of ' + lines.length);
-      }
+      if (token !== generation) return;
+      began = true;
+      clearTimeout(timer);
+      markStarted();
+      say('Reading on this device.');
     };
     const fail = () => {
-      if (run === epoch) halt(false, 'Voice unavailable. Try again or read the transcript.');
+      if (token !== generation) return;
+      cancelSpeech();
+      controls();
+      say('Speech interrupted. Try again or choose Text only.');
     };
-    delay = setTimeout(fail, 8000);
     words.onerror = fail;
     words.onend = () => {
-      if (run !== epoch) return;
-      clearTimeout(delay);
-      if (++index === lines.length) next(run);
-      else delay = setTimeout(() => next(run), 1900);
+      if (token !== generation) return;
+      if (!began) return fail();
+      if (index + 1 < book.lines.length) {
+        timer = setTimeout(() => speak(index + 1, token), 1900);
+      } else {
+        running = false;
+        cancelSpeech();
+        tick();
+        byId('meter').value = book.lines.length;
+        finished = true;
+        status(skipped ? 'partial' : 'complete');
+        controls();
+        say('Device reading ended.');
+      }
     };
+    timer = setTimeout(fail, 10000);
     try { speech.speak(words); } catch { fail(); }
   }
-  play.onclick = () => {
-    if (active) return halt(true, 'Paused. Resume begins this line again.');
-    started = performance.now();
-    active = true;
-    play.textContent = 'Pause';
-    stop.disabled = false;
-    ticker = setInterval(tick, 250);
-    tick();
-    next(++epoch);
+  function pause() {
+    if (audio) audio.pause();
+    if (medium === 'device' && running) {
+      cancelSpeech();
+      controls();
+      say('Paused. Resume repeats this passage.');
+    }
+  }
+  function jump(i) {
+    if (medium === 'fixed') return seekTo(book.starts[i]);
+    pause();
+    if (medium === 'device') {
+      markSkipped();
+      finished = false;
+      controls();
+    }
+    highlight(i);
+    say(medium === 'text' ? 'Reading text only.' : 'Press Play or Resume to read from here.');
+  }
+  function rewind() {
+    pause();
+    if (audio && !audio.error) audio.currentTime = 0;
+    reset();
+    highlight(0);
+    if (audio) updateRecording();
+    else tick();
+    controls();
+  }
+  stop.onclick = () => {
+    const previous = verdict;
+    rewind();
+    if (previous !== 'none') status(previous);
+    say('Stopped. Press Play for a new run.');
   };
-  stop.onclick = () => halt(false, 'Stopped.');
-  window.addEventListener('pagehide', () => halt(false, ''));
+  play.onclick = () => {
+    if (running || (audio && !audio.paused)) return pause();
+    if (finished) rewind();
+    if (audio) {
+      const a = audio;
+      a.play().catch(error => {
+        if (a === audio && error.name !== 'AbortError') say('Playback failed. Check the file and try again.');
+      });
+    } else if (medium === 'device' && voice) {
+      running = true;
+      controls();
+      ticker = setInterval(tick, 300);
+      speak(cursor, ++generation);
+    }
+  };
+  function render() {
+    pause();
+    if (audio) {
+      const old = audio;
+      audio = null;
+      old.removeAttribute('src');
+      old.load();
+    }
+    medium = mode.value;
+    book = window.readings[work.selectedIndex];
+    const fixed = medium === 'fixed', text = medium === 'text';
+    reset();
+    cursor = -1;
+    say('');
+    play.disabled = seek.disabled = true;
+    byId('transport').hidden = text;
+    seek.hidden = !fixed;
+    byId('meter').hidden = medium !== 'device';
+    byId('meter').max = book.lines.length;
+    const count = fixed ? book.starts.length : book.lines.length;
+    byId('lines').replaceChildren(...book.lines.slice(0, count).map((line, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = (fixed ? time(book.starts[i]) : i + 1) + ' · ' + line;
+      btn.onclick = () => jump(i);
+      return btn;
+    }));
+    chapter.replaceChildren(...chapters().filter(([i]) => i < count).map(([i, title]) =>
+      new Option(title, i)));
+    byId('navigate').hidden = chapter.options.length < 2;
+    highlight(0);
+    controls();
+    const note = byId('note');
+    if (fixed) {
+      note.textContent = book.disclosure;
+      byId('position').textContent = 'Passage 1 of ' + book.lines.length;
+      openRecording();
+    } else if (text) {
+      note.textContent = 'Text only. No audio plays. Select a passage below to bring it into view.';
+    } else {
+      note.textContent = 'Synthetic English speech from this device. Speed and duration vary. Resume repeats the current passage.';
+      tick();
+      findVoice();
+    }
+  }
+  function hasRecording(item) {
+    return /^[A-Za-z0-9_-]{1,48}\.mp3$/.test(item.file) &&
+      typeof item.disclosure === 'string' && item.disclosure.trim().length > 0 &&
+      Number.isFinite(item.duration) && item.duration > 0 &&
+      Array.isArray(item.starts) && item.starts[0] === 0 &&
+      item.starts.length <= item.lines.length && item.starts.every((s, i, all) =>
+        Number.isFinite(s) && s < item.duration && (!i || s > all[i - 1]));
+  }
+  function selectStory() {
+    const next = window.readings[work.selectedIndex];
+    document.querySelector('h1').textContent = next.title;
+    document.querySelector('.deck').textContent = next.intro;
+    const available = hasRecording(next);
+    mode.options[0].disabled = !available;
+    mode.options[0].textContent = available ? 'Fixed recording' : 'Fixed recording unavailable';
+    mode.value = available ? 'fixed' : next.id === 'window' ? 'device' : 'text';
+    render();
+  }
+  byId('library').hidden = window.readings.length === 1;
+  work.replaceChildren(...window.readings.map(item => new Option(item.title, item.id)));
+  chapter.onchange = () => jump(Number(chapter.value));
+  work.onchange = selectStory;
+  mode.onchange = render;
+  speech?.addEventListener('voiceschanged', findVoice);
+  window.addEventListener('pagehide', pause);
+  selectStory();
 })();
