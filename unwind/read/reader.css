@@ -1,0 +1,74 @@
+:root{--ground:#f5f2e9;--ink:#193e38;--muted:#44605b;--paper:#fffdf8;--wash:#e3ecdf;--line:#c2cfc4;--clay:#934626;--sun:#e5ab76;--green:#447464;--accent:#23564b;--on:#fffefa;--size:1.95rem;color-scheme:light}
+:root.dark{--ground:#12211f;--ink:#e2e5d9;--muted:#bdc7bc;--paper:#1b302d;--wash:#30463d;--line:#486258;--clay:#e8b995;--sun:#bd9067;--green:#93b090;--accent:#c1d5be;--on:#15332c;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden],.focus #intro,.focus .extra,.focus #jump{display:none}
+body{margin:0;background:var(--ground);color:var(--ink);font:1rem/1.55 "Segoe UI",Arial,sans-serif}
+main,.bar{margin:auto;width:min(52rem,93%)}
+h1,h2,.brand,#words{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+h1{font-size:clamp(2.15rem,5.4vw,3.3rem);line-height:1.07;letter-spacing:-.035em;margin:.22em 0}
+h2{font-size:1.75rem;line-height:1.25;margin:.5em 0}
+p{margin:.45rem 0}
+.bar,.brand,.tools,.where,.pad,#pace,.links{display:flex;gap:.5rem;align-items:center}
+.bar{justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:1.6rem;letter-spacing:-.04em}
+button,select,.links a{font:inherit;font-weight:600;border-radius:.72rem;min-height:2.8rem;min-width:2.8rem;cursor:pointer;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:.55rem .94rem;line-height:1.25}
+.tools button{padding:.5rem .7rem;background:transparent}
+button:hover:not(:disabled),.links a:hover,summary:hover{background:var(--wash)}
+button.solid,.tools button[aria-pressed=true],button.solid:hover:not(:disabled){background:var(--accent);color:var(--on);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+#intro{padding:1.2rem 0 1rem;display:flow-root}
+.label,#number,#scope,footer,nav label,#status,#direction,#pace{color:var(--muted);font-size:.92rem}
+.label,nav label{font-size:.78rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+.label,#phase{color:var(--clay)}
+.still{width:24%;float:right;margin:.6rem 0 0 1rem}
+#jump{display:flex;flex-wrap:wrap;gap:.8rem;margin:0 0 1rem}
+#jump label{flex:1 1 13rem;min-width:0}
+#jump label:last-child{flex:1 1 9rem}
+select{display:block;width:100%;font:1rem/1.4 "Segoe UI",Arial,sans-serif;margin-top:.25rem}
+#leaf{background:var(--paper);padding:clamp(1.1rem,4vw,2.35rem);border:1px solid var(--line);border-radius:1.2rem}
+.focus #leaf{margin-top:1rem}
+.where,#pace{justify-content:space-between;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+#phase{font-weight:650}
+#words{font-size:var(--size);line-height:1.42;margin:.85em 0;overflow-wrap:anywhere;min-height:4.3em;text-wrap:pretty}
+#clock,#number{white-space:nowrap}
+progress{width:100%;height:.38rem;appearance:none;border:0;background-color:var(--wash);display:block;margin:.64rem 0 1.4rem}
+progress::-webkit-progress-bar{background-color:var(--wash)}
+progress::-webkit-progress-value{background-color:var(--green)}
+progress::-moz-progress-bar{background-color:var(--green)}
+.pad button{flex:1}
+.pad .solid{flex:2}
+#status{margin:.85rem 0 0}
+.extra{margin-top:1rem}
+summary{font-weight:600;cursor:pointer;padding:1rem 0}
+details,.copies,.trial{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.copies,.trial{padding:1.1rem 0 1.45rem}
+.links{flex-wrap:wrap;margin-top:1rem}
+.links a{text-decoration:none}
+footer{padding:1.6rem 0 3rem}
+fieldset{margin:1rem 0;padding:0;border:0;min-width:0}
+legend{font-weight:600}
+fieldset label{display:flex;gap:.8rem;align-items:center;min-height:3.25rem;margin:.5rem 0;padding:.65rem .8rem;background:var(--paper);border:1px solid var(--line);border-radius:.72rem;cursor:pointer}
+input{accent-color:var(--accent);width:1.2rem;height:1.2rem;flex:none}
+.trial button{margin:.2rem .4rem .4rem 0}
+.trial [role=status]{font-weight:600}
+@media(max-width:640px){
+  .bar{padding:.65rem 0}
+  .brand{font-size:1.35rem}
+  .tools{gap:.33rem}
+  .still{display:none}
+  #jump{gap:.55rem}
+  #jump label{flex-basis:100%}
+  #jump label:last-child{flex-basis:100%}
+  .pad{gap:.35rem;flex-wrap:wrap}
+  .pad button{padding:.55rem .36rem;font-size:.94rem}
+  #words{font-size:min(var(--size),calc(.42rem + var(--size)*.7))}
+  #leaf{padding:1rem}
+  #pace{font-size:.85rem}
+}
+@media(max-width:470px){
+  .tools{width:100%}
+  .tools button{flex:1}
+  #intro{padding:.65rem 0}
+  #words{margin:.6em 0}
+}
