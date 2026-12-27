@@ -51,3 +51,7 @@ Open the printed loopback URL. The helper serves the free files by exact name. I
 Only an explicit add contributes a response. The three text answers are consideration of a one-time US$3 edition, keeping the free chapter, and no interest. The denominator is their sum after withdrawals. Skips, offline selections and the separate US$5 voice concept are excluded. Repeating the same request is safe. A new tab can submit a new answer. There is no reader identification or completion tracking. Withdraw before closing the tab. No purchase is available.
 
 Keep this helper on loopback. Do not expose it as a public service.
+
+## Continue reading online
+
+The [free four-minute chapter](https://body-whisper-reading.jauntydrape2048.chatgpt.site/) is for adults only. It opens on an external site for silent, text-only reading. No purchase is required. You can skip feedback if offered. To withdraw a response, you must select **Withdraw** on the original page before the posted deadline and before you refresh, leave, or close it.
